@@ -1,6 +1,6 @@
 using System.ComponentModel;
-
 using Proxxi.Plugin.Sdk.Attributes;
+using Proxxi.Plugin.Sdk.Exceptions;
 
 namespace Proxxi.Plugin.ProxyScrape.ProxySources;
 
@@ -15,7 +15,10 @@ public class PremProxyScrapeProxySource : ProxyScrapeProxySource
     private string? _apiKey;
 
     protected override string Url =>
-        string.Format(UrlForm, _apiKey ?? throw new InvalidOperationException("Proxy source not initialized."));
+        string.Format(
+            UrlForm,
+            _apiKey ?? throw new ProxySourceInitializationException("Proxy source not initialized.")
+        );
 
     public PremProxyScrapeProxySource() { }
 
@@ -24,7 +27,7 @@ public class PremProxyScrapeProxySource : ProxyScrapeProxySource
     public override Task InitializeAsync(IReadOnlyDictionary<string, string> parameters, CancellationToken ct = default)
     {
         if (!parameters.TryGetValue("apiKey", out var apiKey))
-            throw new ArgumentException("Parameter 'apiKey' is a required parameter for this proxy source.");
+            throw new ProxySourceParameterRequiredException("apiKey");
 
         _apiKey = apiKey;
 
