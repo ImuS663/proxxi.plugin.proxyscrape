@@ -1,8 +1,6 @@
-using System.Globalization;
 using System.Runtime.CompilerServices;
 
 using CsvHelper;
-using CsvHelper.Configuration;
 
 using Proxxi.Plugin.ProxyScrape.Models;
 using Proxxi.Plugin.Sdk.Models;
@@ -16,7 +14,7 @@ public abstract class ProxyScrapeProxySource : IBatchProxySource, IStreamProxySo
 
     private readonly HttpClient _httpClient;
 
-    private static readonly CsvConfiguration Config = new(CultureInfo.InvariantCulture) { HasHeaderRecord = true };
+    private static readonly CsvReaderOptions Options = new();
 
     protected ProxyScrapeProxySource() : this(new HttpClient()) { }
 
@@ -41,7 +39,7 @@ public abstract class ProxyScrapeProxySource : IBatchProxySource, IStreamProxySo
         await using var stream = await _httpClient.GetStreamAsync(Url, ct);
 
         using var reader = new StreamReader(stream);
-        using var csv = new CsvReader(reader, Config);
+        await using var csv = CsvReader.Create(reader, Options);
 
         await foreach (var proxy in csv.GetRecordsAsync<ProxyScrapeCsvProxy>(ct))
         {
@@ -59,9 +57,9 @@ public abstract class ProxyScrapeProxySource : IBatchProxySource, IStreamProxySo
         var csvData = await _httpClient.GetStringAsync(Url, ct);
 
         using var reader = new StringReader(csvData);
-        using var csv = new CsvReader(reader, Config);
+        await using var csv = CsvReader.Create(reader, Options);
 
-        foreach (var proxy in csv.GetRecords<ProxyScrapeCsvProxy>())
+        await foreach (var proxy in csv.GetRecordsAsync<ProxyScrapeCsvProxy>(ct))
         {
             if (ct.IsCancellationRequested)
                 break;

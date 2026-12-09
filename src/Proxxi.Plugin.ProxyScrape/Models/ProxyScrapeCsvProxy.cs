@@ -1,21 +1,22 @@
-using CsvHelper.Configuration.Attributes;
+using CsvHelper;
 
 namespace Proxxi.Plugin.ProxyScrape.Models;
 
-public class ProxyScrapeCsvProxy
+[CsvRecord]
+public partial class ProxyScrapeCsvProxy
 {
-    [Name("alive")]
+    [CsvColumn("alive")]
     public bool Alive { get; init; }
 
-    [Name("ip")]
+    [CsvColumn("ip")]
     public required string Ip { get; init; }
 
-    [Name("port")]
+    [CsvColumn("port")]
     public required int Port { get; init; }
 
-    [Name("protocol")]
+    [CsvColumn("protocol")]
     public required string Protocol { get; init; }
 
-    [Name("ssl")]
+    [CsvColumn("ssl")]
     public bool Ssl { get; init; }
 }
